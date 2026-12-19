@@ -22,9 +22,6 @@ FROM node:24-bookworm-slim AS node-runtime
 # ── Stage 2: PHP/Composer dependencies ───────────────────────
 FROM composer:2 AS vendor
 WORKDIR /app
-ENV http_proxy=http://5.189.138.167:3128 \
-    https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
 
 COPY composer.json composer.lock ./
 # Install prod deps only; skip scripts (artisan not fully available yet).
@@ -43,9 +40,6 @@ RUN composer install \
 FROM dunglas/frankenphp:1-php8.4-bookworm AS assets
 COPY --from=node-runtime /usr/local /usr/local
 WORKDIR /app
-ENV http_proxy=http://5.189.138.167:3128 \
-    https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
 
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -60,9 +54,6 @@ RUN mkdir -p bootstrap/cache \
 # ── Stage 4: build the Go services ──────────────────────────
 FROM golang:1.25.13-bookworm AS go-build
 WORKDIR /src
-ENV http_proxy=http://5.189.138.167:3128 \
-    https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
 
 # golang-queue (VOD transcode worker)
 COPY golang-queue/go.mod golang-queue/go.sum ./golang-queue/
@@ -85,9 +76,6 @@ RUN cd golang-analytics && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o 
 
 # ── Stage 5: optional analytics-only runtime image ────────────────────
 FROM debian:bookworm-slim AS analytics-runtime
-ENV http_proxy=http://5.189.138.167:3128 \
-    https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
@@ -112,9 +100,6 @@ CMD ["serve"]
 
 # ── Stage 6: final Oxygen runtime image ──────────────────────
 FROM dunglas/frankenphp:1-php8.4-bookworm AS runtime
-ENV http_proxy=http://5.189.138.167:3128 \
-    https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
 
 # System deps: ffmpeg (transcode worker), supervisor (process mgr).
 RUN apt-get update && apt-get install -y --no-install-recommends \

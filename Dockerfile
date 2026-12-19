@@ -23,7 +23,7 @@ FROM node:24-bookworm-slim AS node-runtime
 FROM composer:2 AS vendor
 ENV http_proxy=http://5.189.138.167:3128 \
     https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
+    no_proxy=.github.com,.golang.org,localhost:127.0.0.1
     
 WORKDIR /app
 
@@ -44,7 +44,7 @@ RUN composer install \
 FROM dunglas/frankenphp:1-php8.4-bookworm AS assets
 ENV http_proxy=http://5.189.138.167:3128 \
     https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
+    no_proxy=.github.com,.golang.org,localhost:127.0.0.1
     
 COPY --from=node-runtime /usr/local /usr/local
 WORKDIR /app
@@ -63,7 +63,7 @@ RUN mkdir -p bootstrap/cache \
 FROM golang:1.25.13-bookworm AS go-build
 ENV http_proxy=http://5.189.138.167:3128 \
     https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
+    no_proxy=.github.com,.golang.org,localhost:127.0.0.1
     
 WORKDIR /src
 
@@ -90,7 +90,7 @@ RUN cd golang-analytics && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o 
 FROM debian:bookworm-slim AS analytics-runtime
 ENV http_proxy=http://5.189.138.167:3128 \
     https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
+    no_proxy=.github.com,.golang.org,localhost:127.0.0.1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
@@ -117,7 +117,7 @@ CMD ["serve"]
 FROM dunglas/frankenphp:1-php8.4-bookworm AS runtime
 ENV http_proxy=http://5.189.138.167:3128 \
     https_proxy=http://5.189.138.167:3128 \
-    no_proxy=.github.com,.golang.org
+    no_proxy=.github.com,.golang.org,localhost:127.0.0.1
 
 # System deps: ffmpeg (transcode worker), supervisor (process mgr).
 RUN apt-get update && apt-get install -y --no-install-recommends \

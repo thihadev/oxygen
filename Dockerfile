@@ -24,7 +24,7 @@ FROM composer:2 AS vendor
 WORKDIR /app
 ENV http_proxy=http://5.189.138.167:8550 \
     https_proxy=http://5.189.138.167:8550 \
-    no_proxy=.github.com
+    no_proxy=.github.com,.golang.org
 
 COPY composer.json composer.lock ./
 # Install prod deps only; skip scripts (artisan not fully available yet).
@@ -45,7 +45,7 @@ COPY --from=node-runtime /usr/local /usr/local
 WORKDIR /app
 ENV http_proxy=http://5.189.138.167:8550 \
     https_proxy=http://5.189.138.167:8550 \
-    no_proxy=.github.com
+    no_proxy=.github.com,.golang.org
 
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -62,7 +62,7 @@ FROM golang:1.25.13-bookworm AS go-build
 WORKDIR /src
 ENV http_proxy=http://5.189.138.167:8550 \
     https_proxy=http://5.189.138.167:8550 \
-    no_proxy=.github.com
+    no_proxy=.github.com,.golang.org
 
 # golang-queue (VOD transcode worker)
 COPY golang-queue/go.mod golang-queue/go.sum ./golang-queue/
@@ -114,7 +114,7 @@ CMD ["serve"]
 FROM dunglas/frankenphp:1-php8.4-bookworm AS runtime
 ENV http_proxy=http://5.189.138.167:8550 \
     https_proxy=http://5.189.138.167:8550 \
-    no_proxy=.github.com
+    no_proxy=.github.com,.golang.org
 
 # System deps: ffmpeg (transcode worker), supervisor (process mgr).
 RUN apt-get update && apt-get install -y --no-install-recommends \
